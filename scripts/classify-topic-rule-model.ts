@@ -8,7 +8,7 @@ import {
   topicRuleSemanticKey,
 } from "@/lib/topic-rule-model";
 
-const DEFAULT_DATABASE = "E:/veridi/shuju/data/veridia.db";
+const DEFAULT_DATABASE = "E:/v/veridi/shuju/data/veridia.db";
 const DEFAULT_OUTPUT = path.resolve(
   process.cwd(),
   ".playwright/topic-rule-model-v1.1.25-classification.json",
