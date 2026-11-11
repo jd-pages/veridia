@@ -7,6 +7,7 @@ import {
   LOCAL_PREVIEW_USERNAME,
 } from "@/lib/local-preview-mode";
 import type { SessionUser } from "@/lib/auth";
+import { isLocalWorkbenchMode } from "@/lib/local-workbench-mode";
 
 export const LOCAL_SYSTEM_USER_ID = "veridia-local-system-user";
 export const LOCAL_SYSTEM_USERNAME = "__veridia_local_system__";
@@ -148,6 +149,7 @@ export async function ensureLocalPreviewRuntime(): Promise<SessionUser | null> {
 }
 
 export async function isSetupComplete() {
+  if (isLocalWorkbenchMode()) return true;
   if (isLocalPreviewMode()) return true;
   const explicit = await prisma.systemSetting.findUnique({
     where: { key: "SETUP_COMPLETED" },

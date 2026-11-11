@@ -12,8 +12,11 @@ const fixture = vi.hoisted(() => ({
   deleteCookie: vi.fn(),
   findProducts: vi.fn(),
   ensurePreview: vi.fn(),
+  ensureRuntime: vi.fn(),
+  requestHeaders: new Map<string, string>(),
 }));
 vi.mock("next/headers", () => ({
+  headers: async () => ({ get: (name: string) => fixture.requestHeaders.get(name) ?? null }),
   cookies: async () => ({
     get: () => fixture.token ? { value: fixture.token } : undefined,
     set: fixture.setCookie,
@@ -33,6 +36,7 @@ vi.mock("@/lib/db", () => ({
 }));
 vi.mock("@/lib/local-runtime", () => ({
   ensureLocalPreviewRuntime: fixture.ensurePreview,
+  ensureLocalRuntime: fixture.ensureRuntime,
 }));
 
 import { clearSession, createSession, getSession } from "@/lib/auth";
@@ -70,6 +74,9 @@ function session(role = "ADMIN") {
 beforeEach(() => {
   vi.resetAllMocks();
   fixture.token = undefined;
+  fixture.requestHeaders.clear();
+  vi.stubEnv("VERIDIA_LOCAL_WORKBENCH", "0");
+  fixture.ensureRuntime.mockResolvedValue({ id: "local-system", username: "local", displayName: "本地工作台", role: "ADMIN" });
   vi.stubEnv("VERIDIA_PERSISTENT_SESSION_TOKEN", adminToken);
   vi.stubEnv("VERIDIA_LOCAL_PREVIEW", "0");
   fixture.findSession.mockImplementation(async ({ where }) =>
@@ -81,6 +88,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("AUTH_REQUEST_BOUND_SESSION", () => {
+  it("本机工作台显式启用后，无 Cookie 直接进入并保留操作记录身份", async () => {
+    vi.stubEnv("VERIDIA_LOCAL_WORKBENCH", "1");
+    fixture.requestHeaders.set("host", "localhost:3100");
+    expect(await getSession()).toMatchObject({ id: "local-system", role: "ADMIN", loginRequired: false });
+    expect((await GET(new Request("http://localhost/api/products"))).status).toBe(200);
+    expect(fixture.findSession).not.toHaveBeenCalled();
+  });
+  it.each([["192.168.1.2:3100", null], ["localhost:3100", "https://untrusted.example"], ["localhost:3100", "http://localhost:9999"]])("本机工作台拒绝其他主机或跨站来源 %s %s", async (host, origin) => {
+    vi.stubEnv("VERIDIA_LOCAL_WORKBENCH", "1");
+    fixture.requestHeaders.set("host", host!);
+    if (origin) fixture.requestHeaders.set("origin", origin);
+    expect(await getSession()).toBeNull();
+    expect(fixture.ensureRuntime).not.toHaveBeenCalled();
+  });
   it("合法 Cookie 读取本人的正常会话", async () => {
     fixture.token = adminToken;
     expect(await getSession()).toMatchObject({ id: "admin", role: "ADMIN" });

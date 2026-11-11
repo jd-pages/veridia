@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { isLocalWorkbenchMode, isLocalWorkbenchRequest } from "@/lib/local-workbench-mode";
+import { ensureLocalRuntime } from "@/lib/local-runtime";
 import { prisma } from "@/lib/db";
 import { effectiveAccountStatus } from "@/lib/accounts/validation";
 import type { LocalAccountRole } from "@/lib/accounts/types";
@@ -22,6 +24,7 @@ export interface SessionUser {
   displayName: string;
   role: LocalAccountRole;
   expiresAt: string | null;
+  loginRequired?: boolean;
 }
 
 function tokenHash(token: string) {
@@ -134,6 +137,12 @@ export async function revokeAllUserSessions(userId: string) {
 }
 
 export async function getSession(): Promise<SessionUser | null> {
+  if (isLocalWorkbenchMode()) {
+    const requestHeaders = await headers();
+    if (!isLocalWorkbenchRequest(requestHeaders.get("host"), requestHeaders.get("origin"))) return null;
+    const user = await ensureLocalRuntime();
+    return { ...user, accountId: "local-workbench", expiresAt: null, loginRequired: false };
+  }
   const cookieStore = await cookies();
   const cookieToken = cookieStore.get(COOKIE_NAME)?.value;
   return cookieToken ? lookupToken(cookieToken) : null;

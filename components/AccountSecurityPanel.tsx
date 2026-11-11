@@ -71,7 +71,7 @@ export default function AccountSecurityPanel() {
   const load = useCallback(async () => {
     const user = await apiFetch<SessionUser | null>("/api/auth/me");
     setCurrentUser(user);
-    if (canAccessSystemSettings(user?.role)) {
+    if (user?.loginRequired !== false && canAccessSystemSettings(user?.role)) {
       setAccounts(await apiFetch<ManagedAccount[]>("/api/users"));
     }
   }, []);
@@ -87,6 +87,12 @@ export default function AccountSecurityPanel() {
     await clearDesktopSession();
     window.location.assign("/login");
   };
+
+  if (currentUser?.loginRequired === false) {
+    return <Card id="account-security" className="surface-card" title="本地工作台" style={{ marginBottom: 16 }}>
+      <Alert type="success" showIcon message="免登录使用" description="打开软件即可使用。业务数据和操作记录保存在本机。" />
+    </Card>;
+  }
 
   return (
     <>

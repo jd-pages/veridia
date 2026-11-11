@@ -223,7 +223,7 @@ export default function AdminShell({
                 <span style={{ color: "#66748a", fontSize: 13 }}>
                   {user.displayName} · {user.role === "ADMIN" ? "管理员" : user.role === "OPERATOR" ? "审核员" : "只读人员"}
                 </span>
-                <Button
+                {user.loginRequired !== false && <Button
                   type="text"
                   icon={<LogoutOutlined />}
                   onClick={async () => {
@@ -235,7 +235,7 @@ export default function AdminShell({
                   }}
                 >
                   退出登录
-                </Button>
+                </Button>}
               </Space>
             </Header>
             <Content className="admin-content"><ResultFollowUpMonitor enabled={!previewMode && user.role !== "VIEWER"} />{children}</Content>

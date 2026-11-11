@@ -26,6 +26,7 @@ const {
   writeDataLocation,
 } = require("./data-location.cjs");
 const { createExportSaveHandler } = require("./export-save.cjs");
+const { localWorkbenchEnabled } = require("./local-workbench.cjs");
 const { installWindowOpenPolicy } = require("./window-open-policy.cjs");
 const {
   restoreDesktopSessionCookie,
@@ -437,6 +438,7 @@ function serverEnvironment() {
     VERIDIA_PERSISTENT_SESSION_TOKEN: "",
     EXTENSION_TOKEN: config.extensionToken,
     VERIDIA_DESKTOP: "true",
+    VERIDIA_LOCAL_WORKBENCH: localWorkbenchEnabled(defaultDataRoot) ? "1" : "0",
     VERIDIA_DATA_LOCATION_CONFIRMED: "true",
     VERIDIA_DATA_DIR: dataRoot,
     VERIDIA_APP_VERSION: app.getVersion(),
