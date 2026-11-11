@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-const { localWorkbenchEnabled } = createRequire(import.meta.url)("../../desktop/local-workbench.cjs");
+const { localWorkbenchEnabled, localWorkbenchConfiguration } = createRequire(import.meta.url)("../../desktop/local-workbench.cjs");
 
 describe("本机免登录工作台", () => {
   it("只有明确启用才生效", () => {
@@ -31,6 +31,23 @@ describe("本机免登录工作台", () => {
       if (fs.existsSync(file)) fs.unlinkSync(file);
       if (fs.existsSync(path.join(root, "config"))) fs.rmdirSync(path.join(root, "config"));
       fs.rmdirSync(root);
+    }
+  });
+  it("程序本机配置覆盖系统目录，并拒绝指向不存在的数据库", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "veridia-portable-workbench-"));
+    const config = path.join(root, "config");const data = path.join(root, "data");const file = path.join(config, "local-workbench.json");
+    try {
+      fs.mkdirSync(config);fs.mkdirSync(data);
+      fs.writeFileSync(file, JSON.stringify({ enabled: true, dataDirectory: root }));
+      expect(() => localWorkbenchConfiguration("missing-control-root", root)).toThrow("数据目录无效");
+      fs.writeFileSync(path.join(data, "veridia.db"), "owned fixture");
+      expect(localWorkbenchConfiguration("missing-control-root", root)).toEqual({ enabled: true, dataDirectory: root });
+      fs.writeFileSync(file, JSON.stringify({ enabled: false, dataDirectory: "invalid" }));
+      expect(localWorkbenchConfiguration("missing-control-root", root).enabled).toBe(false);
+    } finally {
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+      if (fs.existsSync(path.join(data, "veridia.db"))) fs.unlinkSync(path.join(data, "veridia.db"));
+      fs.rmdirSync(config);fs.rmdirSync(data);fs.rmdirSync(root);
     }
   });
 });

@@ -26,7 +26,7 @@ const {
   writeDataLocation,
 } = require("./data-location.cjs");
 const { createExportSaveHandler } = require("./export-save.cjs");
-const { localWorkbenchEnabled } = require("./local-workbench.cjs");
+const { localWorkbenchConfiguration } = require("./local-workbench.cjs");
 const { installWindowOpenPolicy } = require("./window-open-policy.cjs");
 const {
   restoreDesktopSessionCookie,
@@ -50,7 +50,8 @@ app.setAppUserModelId("com.veridia.contentgovernance");
 const localAppData =
   process.env.LOCALAPPDATA || path.join(app.getPath("appData"), "..", "Local");
 const defaultDataRoot = path.join(localAppData, APP_NAME);
-const storedDataRoot = readDataLocation(defaultDataRoot);
+const workbenchConfiguration = localWorkbenchConfiguration(defaultDataRoot, app.getAppPath());
+const storedDataRoot = workbenchConfiguration.dataDirectory || readDataLocation(defaultDataRoot);
 let dataLocationConfirmed = Boolean(storedDataRoot);
 let dataRoot = storedDataRoot || defaultDataRoot;
 if (!dataLocationConfirmed && hasExistingVeridiaData(defaultDataRoot)) {
@@ -438,7 +439,7 @@ function serverEnvironment() {
     VERIDIA_PERSISTENT_SESSION_TOKEN: "",
     EXTENSION_TOKEN: config.extensionToken,
     VERIDIA_DESKTOP: "true",
-    VERIDIA_LOCAL_WORKBENCH: localWorkbenchEnabled(defaultDataRoot) ? "1" : "0",
+    VERIDIA_LOCAL_WORKBENCH: workbenchConfiguration.enabled ? "1" : "0",
     VERIDIA_DATA_LOCATION_CONFIRMED: "true",
     VERIDIA_DATA_DIR: dataRoot,
     VERIDIA_APP_VERSION: app.getVersion(),
