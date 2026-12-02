@@ -95,6 +95,13 @@ describe("AUTH_REQUEST_BOUND_SESSION", () => {
     expect((await GET(new Request("http://localhost/api/products"))).status).toBe(200);
     expect(fixture.findSession).not.toHaveBeenCalled();
   });
+  it("没有环境开关、激活记录或 Cookie 的新安装也直接进入工作台", async () => {
+    vi.stubEnv("VERIDIA_LOCAL_WORKBENCH", undefined);
+    fixture.requestHeaders.set("host", "127.0.0.1:3100");
+    expect(await getSession()).toMatchObject({ id: "local-system", loginRequired: false });
+    expect(fixture.findSession).not.toHaveBeenCalled();
+    expect(fixture.setCookie).not.toHaveBeenCalled();
+  });
   it.each([["192.168.1.2:3100", null], ["localhost:3100", "https://untrusted.example"], ["localhost:3100", "http://localhost:9999"]])("本机工作台拒绝其他主机或跨站来源 %s %s", async (host, origin) => {
     vi.stubEnv("VERIDIA_LOCAL_WORKBENCH", "1");
     fixture.requestHeaders.set("host", host!);

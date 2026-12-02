@@ -129,6 +129,7 @@ export default function SettingsPage() {
   const [currentRole, setCurrentRole] = useState<SessionUser["role"] | null>(
     null,
   );
+  const [loginRequired, setLoginRequired] = useState(true);
   const canManageSystem = canAccessSystemSettings(currentRole);
   const load = useCallback(async () => {
     try {
@@ -154,9 +155,10 @@ export default function SettingsPage() {
   }, [message]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    void apiFetch<SessionUser | null>("/api/auth/me").then((user) =>
-      setCurrentRole(user?.role || null),
-    );
+    void apiFetch<SessionUser | null>("/api/auth/me").then((user) => {
+      setCurrentRole(user?.role || null);
+      setLoginRequired(user?.loginRequired !== false);
+    });
   }, []);
   useEffect(() => {
     const desktop = window.veridiaDesktop;
@@ -261,9 +263,9 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="系统设置" description="集中管理账号安全、审核环境、规则同步与本地数据" />
+      <PageHeader title="系统设置" description="集中管理本地工作台、审核环境、规则同步与本地数据" />
       <nav className="settings-jump-nav" aria-label="设置分组导航">
-        <a href="#account-security">账号与安全</a>
+        <a href="#account-security">{loginRequired ? "账号与安全" : "本地工作台"}</a>
         <a href="#audit-environment">审核环境</a>
         <a href="#rule-sync">规则与数据</a>
         <a href="#system-status">系统状态</a>

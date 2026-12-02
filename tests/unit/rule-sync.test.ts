@@ -384,14 +384,16 @@ describe("GitHub 规则同步", () => {
     expect(source).not.toMatch(/telemetry|analytics/iu);
   });
 
-  it("首次启动只包含数据、规则和小红书步骤，不再创建管理员", () => {
+  it("兼容向导保留数据、规则和小红书步骤，默认入口跳转工作台", () => {
     const source = fs.readFileSync(
-      path.join(process.cwd(), "app", "setup", "page.tsx"),
+      path.join(process.cwd(), "components", "LegacySetupScreen.tsx"),
       "utf8",
     );
     expect(source).toContain('{ title: "数据位置" }');
     expect(source).toContain('{ title: "同步规则" }');
     expect(source).toContain('{ title: "登录小红书" }');
     expect(source).not.toMatch(/创建管理员|管理员账号|确认密码/u);
+    const entry = fs.readFileSync(path.join(process.cwd(), "app", "setup", "page.tsx"), "utf8");
+    expect(entry).toContain('if (isLocalWorkbenchMode()) redirect("/dashboard")');
   });
 });

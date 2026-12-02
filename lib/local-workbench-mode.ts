@@ -1,7 +1,9 @@
 import type { RuntimeEnvironment } from "./local-preview-mode";
 
 export function isLocalWorkbenchMode(environment: RuntimeEnvironment = process.env) {
-  return environment.VERIDIA_LOCAL_WORKBENCH === "1";
+  // Desktop and source installations start as a local workbench. An explicit
+  // zero keeps the legacy session contract available for compatibility tests.
+  return environment.VERIDIA_LOCAL_WORKBENCH !== "0";
 }
 
 export function isLocalWorkbenchRequest(host: string | null, origin: string | null) {

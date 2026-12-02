@@ -911,13 +911,18 @@ function createMainWindow() {
 
 async function startApplication() {
   ensureDirectories();
+  if (workbenchConfiguration.enabled && workbenchConfiguration.dataDirectory) {
+    // Preserve the selected data directory outside the application so replacing
+    // program files on the next upgrade does not switch to an empty database.
+    writeDataLocation(defaultDataRoot, dataRoot);
+  }
   readConfig();
   runDatabaseMigrations();
   await assertServerPortAvailable();
   startServer();
   await waitForServer();
   applicationStarted = true;
-  try {
+  if (!workbenchConfiguration.enabled) try {
     await restoreDesktopSessionCookie({
       session: mainWindow.webContents.session,
       origin: `http://${HOST}:${PORT}`,
