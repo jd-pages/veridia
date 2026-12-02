@@ -824,6 +824,9 @@ async function main() {
     EXTENSION_TOKEN: process.env.EXTENSION_TOKEN || "local-extension-demo-token",
     AI_ENABLED: "false",
     VERIDIA_E2E: "true",
+    // This isolated suite exercises the legacy account and role contracts.
+    // Production Desktop keeps its default passwordless workbench.
+    VERIDIA_LOCAL_WORKBENCH: "0",
     VERIDIA_E2E_TEARDOWN_NONCE: teardownNonce,
     PLAYWRIGHT_BROWSER_CHANNEL: process.env.PLAYWRIGHT_BROWSER_CHANNEL || "",
     ...(executablePath ? { PLAYWRIGHT_EXECUTABLE_PATH: executablePath } : {}),
