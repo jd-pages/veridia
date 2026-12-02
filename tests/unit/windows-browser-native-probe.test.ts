@@ -37,6 +37,7 @@ it("native console code pins the exact audited census, OS argv parser and guarde
 
 it.each([
   ["win32", "x64", "10.0.26100", true], ["win32", "x64", "10.0.26200", true],
+  ["win32", "x64", "10.0.26300", true], ["win32", "x64", "10.0.26301", false],
   ["win32", "x64", "10.0.19045", false], ["win32", "arm64", "10.0.26100", false],
   ["linux", "x64", "10.0.26100", false], ["win32", "x64", "10.0.26100.1", false],
   ["win32", "x64", "UNKNOWN", false],

@@ -13,7 +13,7 @@ export interface NativeIdleProcess { pid: 0; parentPid: 0; name: null; createdAt
 export type NativeRuntimeProcess = NativeSnapshotProcess | NativeIdleProcess;
 export interface NativeHeldComparison { pid: number; parentPid: number; name: string; createdAt: string; nativeBirthStamp: string;
   nativeWaitResultBefore: 258; nativeWaitResultAfter: 258; sameHandleLiveAtBothBoundaries: true; snapshotMatchesHeld: true; }
-export interface SpiCoverage { osBuild: 26100 | 26200; architecture: "AMD64";
+export interface SpiCoverage { osBuild: 26100 | 26200 | 26300; architecture: "AMD64";
   layoutProfile: "SPI_X64_PREFIX256_THREAD80_CREATE32_IMAGE56_PID80_PARENT88"; queryStatus: 0; returnLength: number;
   bufferCapacity: 8388608; inventoryComplete: true; snapshotCompletedUtcFileTime: string;
   clockSource: "GET_SYSTEM_TIME_PRECISE_AS_FILE_TIME"; }

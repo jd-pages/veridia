@@ -168,6 +168,16 @@ test("Protected KABRITA_OCTOBER_REWARD_DECOUPLING / KABRITA_17_COLUMN_AUDIT_EXPO
     expect(sheet.rowCount).toBe(cases.length + 1);
     const reconciliation: unknown[] = [];
     for (const sample of cases) {
+      const result = resultByKey.get(sample.key)!;
+      // October fixtures remain historical as the host date advances. Check
+      // the independent 30-day boundary against this result's audit time,
+      // then require the workbook, API and UI to agree on the actual state.
+      const retentionDue = sample.publishedAt ? Date.parse(sample.publishedAt) + 30 * 86_400_000 : null;
+      const expectedRetention = sample.content === "NOTE_NOT_FOUND" ? "NOT_REQUIRED" : retentionDue === null ? "UNKNOWN"
+        : result.auditedAt.getTime() >= retentionDue ? "SATISFIED" : "PENDING";
+      expect(result.retentionStatus, sample.key).toBe(expectedRetention);
+      const expectedPayoutState = expectedRetention === "SATISFIED" ? "留存已确认：应付测算，非已付款"
+        : "待复核：30天留存尚未确认；应付测算，非已付款";
       const exported = Array.from({ length: cases.length }, (_, index) => sheet.getRow(index + 2))
         .find((row) => row.getCell(6).text === `OCT-${suffix}-${sample.key}`)!;
       expect(exported, sample.key).toBeTruthy();
@@ -184,14 +194,13 @@ test("Protected KABRITA_OCTOBER_REWARD_DECOUPLING / KABRITA_17_COLUMN_AUDIT_EXPO
       if (sample.payout !== null) {
         expect(exported.getCell(16).type).toBe(ExcelJS.ValueType.Number);
         expect(exported.getCell(16).numFmt).toBe("0");
-        expect(exported.getCell(16).note).toContain("30天留存尚未确认");
+        expect(exported.getCell(16).note, sample.key).toBe(expectedPayoutState);
       }
       const next = sample.next ?? (sample.key === "notFound" ? "不适用" : "发布时间待确认");
       if (sample.next) {
         expect(exported.getCell(17)).toMatchObject({ type: ExcelJS.ValueType.Date, value: new Date(`${sample.next}T00:00:00Z`), numFmt: "yyyy-mm-dd" });
         expect(exported.getCell(17).value).not.toEqual(new Date("2026-11-15T00:00:00Z"));
       } else expect(exported.getCell(17).value).toBe(next);
-      const result = resultByKey.get(sample.key)!;
       const detailResponse = await page.request.get(`/api/results/${result.id}`);
       expect(detailResponse.ok()).toBeTruthy();
       const detail = (await detailResponse.json()).data;
@@ -205,7 +214,8 @@ test("Protected KABRITA_OCTOBER_REWARD_DECOUPLING / KABRITA_17_COLUMN_AUDIT_EXPO
       await expect(view).toContainText(`打款金额：${sample.payout === null ? detail.presentation.kabrita.payoutState : `${payout} 元`}`);
       if (sample.payout !== null) {
         await expect(view.getByLabel("打款金额", { exact: true })).toHaveText(`打款金额：${payout} 元`);
-        await expect(view.getByLabel("复核状态", { exact: true })).toContainText("30天留存尚未确认");
+        expect(detail.presentation.kabrita.payoutState, sample.key).toBe(expectedPayoutState);
+        await expect(view.getByLabel("复核状态", { exact: true })).toContainText(expectedPayoutState);
       }
       await expect(view).toContainText(`下次审核时间：${next}`);
       if (["pass10", "missing", "notFound", "noDate"].includes(sample.key)) {

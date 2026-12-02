@@ -15,7 +15,7 @@ export function isNativeWindowsProfileProbeSupported(
   architecture: string = process.arch,
   release: string = os.release(),
 ) {
-  return platform === "win32" && architecture === "x64" && /^10\.0\.(?:26100|26200)$/u.test(release);
+  return platform === "win32" && architecture === "x64" && /^10\.0\.(?:26100|26200|26300)$/u.test(release);
 }
 
 type Asset = { directory: string; file: string; ownerPid: number };

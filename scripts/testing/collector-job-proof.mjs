@@ -48,7 +48,7 @@ export function validateCollectorJobProof(proof, collector) {
     before.priorOuterJobPresent !== after.priorOuterJobPresent ||
     JSON.stringify([...before.memberPids].sort((a,b)=>a-b)) !== JSON.stringify([...after.memberPids].sort((a,b)=>a-b)) ||
     !keys(coverage, ["osBuild", "architecture", "layoutProfile", "queryStatus", "returnLength", "bufferCapacity", "inventoryComplete", "snapshotCompletedUtcFileTime", "clockSource"]) ||
-    ![26100,26200].includes(coverage.osBuild) || coverage.architecture !== "AMD64" ||
+    ![26100,26200,26300].includes(coverage.osBuild) || coverage.architecture !== "AMD64" ||
     coverage.layoutProfile !== "SPI_X64_PREFIX256_THREAD80_CREATE32_IMAGE56_PID80_PARENT88" ||
     coverage.queryStatus !== 0 || coverage.bufferCapacity !== 8388608 || !Number.isSafeInteger(coverage.returnLength) ||
     coverage.returnLength < 256 || coverage.returnLength > coverage.bufferCapacity || coverage.inventoryComplete !== true ||

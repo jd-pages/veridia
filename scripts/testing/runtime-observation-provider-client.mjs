@@ -436,7 +436,7 @@ export function validateNativeRuntimeSnapshot(runtime, { port, wrapperIdentity, 
       throw new Error("PROVIDER_COVERAGE_INCOMPLETE");
     }
     const coverage = runtime.spiCoverage;
-    if (!coverage || ![26100, 26200].includes(coverage.osBuild) || coverage.architecture !== "AMD64" ||
+    if (!coverage || ![26100, 26200, 26300].includes(coverage.osBuild) || coverage.architecture !== "AMD64" ||
         coverage.layoutProfile !== "SPI_X64_PREFIX256_THREAD80_CREATE32_IMAGE56_PID80_PARENT88" || coverage.queryStatus !== 0 ||
         coverage.bufferCapacity !== 8 * 1024 * 1024 || !Number.isSafeInteger(coverage.returnLength) ||
         coverage.returnLength < runtime.processes.length * 256 || coverage.returnLength > coverage.bufferCapacity ||

@@ -426,7 +426,7 @@ test("snapshot rows cannot carry opaque failures and inventory never accepts hel
   }
 });
 
-for (const build of [26100, 26200]) test(`SPI snapshot accepts only explicitly profiled build ${build}, without endpoint-live claims`, async () => {
+for (const build of [26100, 26200, 26300]) test(`SPI snapshot accepts only explicitly profiled build ${build}, without endpoint-live claims`, async () => {
   const f = fixture(); await enter(f); const query = f.client.query({ deadlineMs: 1000 });
   const runtime = f.runtime(); runtime.spiCoverage.osBuild = build;
   runtime.processes.push(verified(300, 100, "chrome.exe", providerCreatedAt));

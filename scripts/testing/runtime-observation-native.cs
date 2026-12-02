@@ -246,7 +246,7 @@ public static class VeridiaWmiFreeRuntime {
     SystemInfo info; GetNativeSystemInfo(out info);
     Version version=new Version(); version.size=(uint)Marshal.SizeOf(typeof(Version));
     if(info.architecture!=9 || getVersion(ref version)!=0 || version.major!=10 || version.minor!=0 ||
-       (version.build!=26100 && version.build!=26200)) throw new InvalidOperationException("SPI_UNAPPROVED_OS_ABI");
+       (version.build!=26100 && version.build!=26200 && version.build!=26300)) throw new InvalidOperationException("SPI_UNAPPROVED_OS_ABI");
     // These are deliberately narrow candidate profiles, not a public ABI promise
     // or a claim that the cloud 26100 profile has already passed acceptance.
     return version.build;
